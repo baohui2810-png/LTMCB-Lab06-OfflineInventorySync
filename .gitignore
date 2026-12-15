@@ -1,0 +1,14 @@
+## Visual Studio & .NET
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.log
+
+## Runtime SQLite Databases
+*.db
+*.db-wal
+*.db-shm
+Data/
