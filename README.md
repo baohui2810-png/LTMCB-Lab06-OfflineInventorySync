@@ -85,7 +85,7 @@ Mở file `OfflineInventorySync.sln` bằng **Visual Studio**:
 3. **Trên các máy khách (Client A, B, C)**:
    - Chọn Startup Project là `OfflineInventory.Client` và bấm **F5** (hoặc copy thư mục build `bin\Debug\net10.0-windows` sang các máy khách cùng mạng).
    - Ở màn hình Đăng nhập: nhập **IP LAN máy chủ**, cổng `5050`, mã chi nhánh (`CN-A`, `CN-B`, `CN-C`).
-4. **Các lệnh kiểm tra nhanh trên Console Server khi giảng viên chấm (đặc biệt D5)**:
+4. **Các lệnh kiểm tra nhanh trên Console Server (đặc biệt D5)**:
    - `products`: xem bảng tồn kho hiện tại.
    - `count`: đếm tổng phiếu theo từng SKU và chi nhánh.
    - `conflicts`: xem bảng lịch sử xung đột D4.
