@@ -15,6 +15,12 @@ public enum ConnectionState
     Online
 }
 
+/// <summary>
+/// Background TCP synchronization engine for offline-first clients (krt0905).
+/// - Detects network loss in &lt;= 3s via 1s Ping / 2s Pong heartbeat + OS NetworkChange events (D2).
+/// - Uses a single ReceiveLoop + CorrelationId map so realtime BroadcastEvent never collides with RPC replies (D1).
+/// - Executes Hello -&gt; FullSnapshot (D6) -&gt; SyncPull (D3/D4) -&gt; FlushOutbox (D5/D7) on reconnect.
+/// </summary>
 public sealed class SyncEngine : IAsyncDisposable
 {
     private readonly string _host;
@@ -322,6 +328,7 @@ public sealed class SyncEngine : IAsyncDisposable
         }
     }
 
+    // Heartbeat loop detects silent cable unplug / disabled NIC (half-open TCP) within <= 3 seconds (D2)
     private async Task HeartbeatLoopAsync(CancellationToken ct)
     {
         const int pingIntervalMs = 1000;
@@ -379,6 +386,7 @@ public sealed class SyncEngine : IAsyncDisposable
         }
     }
 
+    // Flushes disk-persisted PendingOps sequentially; only removes an op after server OpAck (D5, D7)
     private async Task FlushOutboxAsync(CancellationToken ct)
     {
         await _flushLock.WaitAsync(ct).ConfigureAwait(false);

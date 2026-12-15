@@ -18,6 +18,12 @@ public sealed class ProductDisplayRow
     public string UpdatedAt { get; set; } = string.Empty;
 }
 
+/// <summary>
+/// Local SQLite storage and persistent offline outbox for a branch client (krt0905).
+/// - Uses WAL + Synchronous=FULL so queued operations survive sudden process termination (D7).
+/// - Computes displayed quantity as ServerQuantity + SUM(PendingOps.QuantityDelta) so offline edits
+///   never overwrite concurrent edits from other branches (D3).
+/// </summary>
 public sealed class ClientDatabase
 {
     private readonly string _connectionString;
@@ -144,6 +150,10 @@ public sealed class ClientDatabase
         }
     }
 
+    /// <summary>
+    /// Persists a local operation into PendingOps with an fsync commit before UI refresh (D7).
+    /// Each operation gets a unique GUID OpId for server-side idempotency (D5).
+    /// </summary>
     public PendingOperation EnqueueOperation(
         string sku,
         string opType,
@@ -411,6 +421,10 @@ public sealed class ClientDatabase
         }
     }
 
+    /// <summary>
+    /// Builds the UI inventory view by combining server-confirmed state with local pending deltas:
+    /// DisplayedQuantity = ServerQuantity + SUM(PendingOps.QuantityDelta WHERE State = 'PENDING').
+    /// </summary>
     public List<ProductDisplayRow> GetProductDisplayRows()
     {
         lock (_dbLock)
@@ -611,6 +625,7 @@ public sealed class ClientDatabase
         cmd.ExecuteNonQuery();
     }
 
+    // Guards against out-of-order BroadcastEvent overwriting a newer ProductSnapshot
     private static void UpsertProductInternal(SQLiteConnection conn, SQLiteTransaction tx, Product p, long serverSeq)
     {
         using var cmd = conn.CreateCommand();

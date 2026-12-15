@@ -156,6 +156,9 @@ internal sealed class FaultyTcpProxy : IAsyncDisposable
     }
 }
 
+/// <summary>
+/// End-to-end automated verification harness for Scenarios D1 through D7 over real TCP + SQLite (krt0905).
+/// </summary>
 internal static class Program
 {
     private static async Task<int> Main()

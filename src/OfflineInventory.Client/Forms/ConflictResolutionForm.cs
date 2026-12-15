@@ -2,6 +2,11 @@ using OfflineInventory.Shared.Models;
 
 namespace OfflineInventory.Client.Forms;
 
+/// <summary>
+/// Explicit rename-conflict resolution dialog for Scenario D4 (krt0905).
+/// Displays BaseName, LocalName, and ServerName and lets the user choose
+/// KeepServer, KeepLocal, or a Custom merged name instead of silent overwrite.
+/// </summary>
 public sealed class ConflictResolutionForm : Form
 {
     private readonly ConflictRecord _conflict;
